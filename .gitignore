@@ -1,0 +1,48 @@
+# Python - bytecode e cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Build, empacotamento e distribuição
+build/
+dist/
+*.egg-info/
+*.egg
+*.spec
+
+# Logs
+*.log
+
+# Variáveis de ambiente
+.env
+.env.*
+
+# Testes, cobertura e caches de ferramentas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Modelos locais (rembg / ONNX)
+.u2net/
+*.onnx
+
+# IDEs e editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini

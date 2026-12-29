@@ -1,0 +1,1 @@
+"""Serviços de processamento de imagens, independentes da interface."""
