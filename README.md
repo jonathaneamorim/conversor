@@ -7,112 +7,128 @@ Aplicativo de desktop em Python com duas abas independentes:
 
 A remoção de fundo mantém a extensão original. PNG e WebP preservam a transparência; em JPG/JPEG, as áreas removidas ficam brancas. Os originais não são sobrescritos. Ao trocar de aba, o app limpa os arquivos selecionados, a prévia e as áreas marcadas.
 
-## Instalação
+## Requisitos
 
-Baixe ou copie a pasta completa do projeto. Execute os comandos na pasta que contém `main.py` e `requirements.txt`. Crie um ambiente virtual (`.venv`) em cada máquina: não copie a `.venv` de outro computador.
+- Python **3.10 a 3.13** com suporte ao **Tkinter** (recomendado para compatibilidade com `rembg`/`onnxruntime`).
+- Crie o ambiente virtual (`.venv`) em cada máquina — nunca copie a pasta `.venv` de outro sistema operacional.
 
-O `requirements.txt` deve conter:
+## Instalação e execução rápida (recomendado)
 
-```text
-Pillow
-rembg[cpu]
-```
+Os scripts da pasta `scripts/` verificam/instalam o Python e o Tkinter quando necessário, criam (ou recriam) a `.venv`, instalam as dependências de `requirements.txt` e validam tudo automaticamente.
 
-### macOS — Homebrew
+### Windows
 
-Se você já usa o Python 3.13 do Homebrew, não precisa trocar de versão. Instale o suporte ao Tkinter correspondente:
+1. **Instalar dependências:** dê um duplo clique em `scripts\instalar-windows.bat` ou execute no PowerShell / Prompt de Comando na pasta do projeto:
 
-```bash
-brew install python@3.13 python-tk@3.13
-```
+   ```powershell
+   .\scripts\instalar-windows.bat
+   ```
 
-Na pasta do projeto, crie o ambiente virtual, teste o Tkinter e instale as dependências:
+   > Se o Python não estiver instalado, o script tenta instalar o Python 3.12 automaticamente via `winget`. Caso prefira instalar manualmente, baixe em [python.org](https://www.python.org/downloads/windows/) marcando **Add python.exe to PATH** e mantendo **Tcl/Tk and IDLE** habilitado.
 
-```bash
-"$(brew --prefix)/bin/python3.13" -m venv .venv
-.venv/bin/python -m tkinter
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python main.py
-```
+2. **Rodar o aplicativo:** dê um duplo clique em `scripts\rodar-windows.bat` ou execute:
 
-O teste do Tkinter abre uma janela. Feche-a para continuar. Para abrir o app nas próximas vezes, execute `.venv/bin/python main.py`. Se você já tem um atalho apontando para esse comando na pasta do projeto, não precisa alterá-lo.
+   ```powershell
+   .\scripts\rodar-windows.bat
+   ```
+
+### macOS
+
+1. **Instalar dependências:** no Terminal, na pasta do projeto, execute:
+
+   ```bash
+   bash scripts/instalar-mac.sh
+   ```
+
+   > Se o Homebrew estiver instalado e faltar Python 3.10–3.13 com Tkinter, o script instala `python@3.13` e `python-tk@3.13` automaticamente.
+
+2. **Rodar o aplicativo:**
+
+   ```bash
+   bash scripts/rodar.sh
+   ```
+
+### Linux
+
+1. **Instalar dependências:** no terminal, na pasta do projeto, execute:
+
+   ```bash
+   bash scripts/instalar-linux.sh
+   ```
+
+   > O script detecta automaticamente `apt-get` (Ubuntu/Debian), `dnf` (Fedora), `pacman` (Arch) ou `zypper` (openSUSE) para instalar Python, Tkinter e `venv` se estiverem faltando. O aplicativo precisa de uma sessão gráfica.
+
+2. **Rodar o aplicativo:**
+
+   ```bash
+   bash scripts/rodar.sh
+   ```
+
+> **Modo básico (sem `rembg`):** se você só precisar da conversão para WebP e da remoção manual (ou se a instalação do `onnxruntime` falhar na sua máquina), passe `--basico` ao script de instalação:
+> - Windows: `.\scripts\instalar-windows.bat --basico`
+> - macOS: `bash scripts/instalar-mac.sh --basico`
+> - Linux: `bash scripts/instalar-linux.sh --basico`
+
+## Instalação manual (alternativa)
+
+Caso prefira configurar sem os scripts, execute os comandos na pasta raiz do projeto (onde ficam `main.py` e `requirements.txt`):
 
 ### Windows — PowerShell
 
-Instale o Python pelo [python.org](https://www.python.org/downloads/windows/). Se usar o instalador tradicional, mantenha o componente **Tcl/Tk and IDLE** habilitado.
-
-Abra o PowerShell na pasta do projeto e execute:
-
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m tkinter
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py
 ```
 
-Feche a janela de teste do Tkinter para continuar. Se o comando `py` não estiver disponível, tente `python -m venv .venv`. Não é necessário ativar o ambiente virtual nem alterar a política de execução do PowerShell.
-
-### Linux — Ubuntu ou Debian
-
-Instale o Python, o Tkinter e o suporte a ambientes virtuais:
+### macOS — Homebrew
 
 ```bash
-sudo apt update
-sudo apt install python3 python3-tk python3-venv
-```
-
-Na pasta do projeto:
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m tkinter
+brew install python@3.13 python-tk@3.13
+"$(brew --prefix python@3.13)/bin/python3.13" -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python main.py
 ```
 
-Feche a janela de teste do Tkinter para continuar. Em outras distribuições, instale os pacotes equivalentes pelo gerenciador de pacotes do sistema. O aplicativo precisa de uma sessão gráfica.
+### Linux — Ubuntu / Debian
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-tk python3-venv
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py
+```
 
 ## Primeiro uso da remoção automática
 
-Na primeira execução do modo **Automático**, o `rembg` baixa o modelo de remoção de fundo. É preciso ter internet nessa etapa. Depois do download, o processamento roda localmente, sem enviar suas imagens a um serviço externo.
-
-A conversão para WebP e a remoção manual não dependem do `rembg`. Se a instalação completa falhar, você pode instalar apenas o Pillow e usar essas duas funções:
-
-| Sistema | Comando |
-|---|---|
-| macOS / Linux | `.venv/bin/python -m pip install Pillow` |
-| Windows | `.\.venv\Scripts\python.exe -m pip install Pillow` |
+Na primeira execução do modo **Automático**, o `rembg` baixa o modelo `u2net` (~168 MB). É preciso ter acesso à internet nessa etapa. Depois do download, todo o processamento roda localmente, sem enviar suas imagens a nenhum serviço externo.
 
 ## Solução de problemas
 
-- **`No module named '_tkinter'`**: instale o suporte ao Tkinter para a mesma versão do Python usada para criar a `.venv`. Confirme com `-m tkinter` antes de abrir o app.
-- **`No module named 'PIL'`**: instale o Pillow usando o Python da `.venv` e abra o app com esse mesmo interpretador.
-- **Aviso “Instale o modo automático”**: o app não conseguiu importar o `rembg` ou uma de suas dependências. Rode o teste abaixo para ver o erro completo.
-- **`No matching distribution found` para `onnxruntime`**: o modo automático depende de uma distribuição compatível com a versão do Python, o sistema e a arquitetura da máquina. Use uma versão compatível do Python e recrie a `.venv` com ela.
-
-Teste do modo automático no **macOS/Linux**:
-
-```bash
-.venv/bin/python -c "from rembg import new_session, remove; print('rembg OK')"
-```
-
-No **Windows**:
-
-```powershell
-.\.venv\Scripts\python.exe -c "from rembg import new_session, remove; print('rembg OK')"
-```
-
-Esse teste verifica os imports; o download do modelo só acontece ao usar o modo automático.
+- **`No module named '_tkinter'`**: instale o suporte ao Tkinter para a mesma versão do Python usada para criar a `.venv` e rode o script de instalação novamente.
+- **`No module named 'PIL'`**: execute o script de instalação do seu sistema operacional para instalar o Pillow dentro da `.venv`.
+- **Aviso “Instale o modo automático”**: o app não conseguiu importar o `rembg`. Verifique se a instalação completa foi executada sem `--basico` e teste com:
+  - Windows: `.\.venv\Scripts\python.exe -c "from rembg import new_session, remove; print('rembg OK')"`
+  - macOS / Linux: `.venv/bin/python -c "from rembg import new_session, remove; print('rembg OK')"`
+- **`No matching distribution found` para `onnxruntime`**: o `onnxruntime` depende de Python **3.10 a 3.13** (64 bits). Instale uma dessas versões e rode o script de instalação novamente (ele recria a `.venv` automaticamente).
+- **Erro de `.venv` copiada de outro sistema**: os scripts detectam automaticamente quando `.venv` pertence a outro sistema operacional e a recriam.
 
 ## Estrutura do projeto
 
 ```text
 .
-├── main.py               # Ponto de entrada
-├── requirements.txt      # Dependências
-├── interface/            # Janela principal e abas
-└── servicos/             # Conversão, remoção e utilitários de imagem
+├── main.py                       # Ponto de entrada
+├── requirements.txt              # Dependências Python
+├── interface/                    # Janela principal e abas
+├── servicos/                     # Conversão, remoção e utilitários de imagem
+└── scripts/
+    ├── instalar-windows.bat      # Instalação no Windows
+    ├── rodar-windows.bat         # Execução no Windows
+    ├── instalar-mac.sh           # Instalação no macOS
+    ├── instalar-linux.sh         # Instalação no Linux
+    └── rodar.sh                  # Execução no macOS e Linux
 ```
